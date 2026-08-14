@@ -1,0 +1,23 @@
+# Phase 1 cascade pipeline 구성 예시.
+# 실제 컴포넌트 구현이 추가되면 이 파일로 파이프라인을 조립한다.
+pipeline: cascade
+
+asr:
+  backend: faster-whisper
+  model: large-v3-turbo
+  language: ko
+  chunk_ms: 500
+
+llm:
+  backend: vllm  # OpenAI-compatible endpoint
+  base_url: ${VLLM_BASE_URL}
+  model: ${LLM_MODEL}
+  max_tokens: 256
+
+tts:
+  backend: tbd  # docs/research 결과에 따라 선정
+  sample_rate: 24000
+
+audio:
+  input_sample_rate: 16000
+  channels: 1
