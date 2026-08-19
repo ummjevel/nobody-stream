@@ -142,8 +142,12 @@ engine_bytes = builder.build_serialized_network(network, config)
 if engine_bytes is None:
     sys.exit("build_serialized_network returned None (sm_120 미지원이면 여기서 난다)")
 with open(plan_path, "wb") as f:
-    f.write(engine_bytes)
-print("serialized engine bytes:", len(engine_bytes))
+    # TensorRT 10.x 의 build_serialized_network 는 bytes 가 아니라 IHostMemory 를
+    # 돌려준다. 그대로 len()/write() 하면 TypeError 가 나는데, 엔진 빌드는 이미
+    # 성공한 뒤라 "sm_120 미지원"으로 오독하기 쉽다 (실제로 한 번 그렇게 기록될 뻔했다).
+    buf = bytes(memoryview(engine_bytes))
+    f.write(buf)
+print("serialized engine bytes:", len(buf))
 PY
     then
         rm -f "$TMP_PLAN"
