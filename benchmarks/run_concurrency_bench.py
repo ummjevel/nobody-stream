@@ -25,12 +25,35 @@ from ws_client import SessionResult, run_session
 from nobody_stream.metrics import ResourceSampler, aggregate
 
 
-async def run_wave(url: str, wav_path: str, sessions: int, realtime: bool) -> dict:
-    """세션 N개를 동시에 시작해 전부 끝날 때까지 기다린다."""
+async def _ramped_session(
+    url: str, wav_path: str, realtime: bool, index: int, ramp_s: float
+) -> SessionResult:
+    if ramp_s:
+        await asyncio.sleep(index * ramp_s)
+    return await run_session(url, wav_path, realtime=realtime)
+
+
+async def run_wave(
+    url: str, wav_path: str, sessions: int, realtime: bool, ramp_s: float = 0.1
+) -> dict:
+    """세션 N개를 ramp_s 간격으로 띄워 전부 끝날 때까지 기다린다.
+
+    간격을 두는 이유: 전부 같은 순간에 연결하면 연결 수립 자체가 폭주해
+    일부가 ConnectionRefused로 떨어진다. 실측에서 24개 동시 연결 중 10개만
+    붙었고(생 TCP도 12/24로 동일), 100ms 간격을 주자 24/24가 붙었다.
+    TCP ListenOverflows는 0이었으니 백로그가 아니라 수립 속도의 문제다.
+
+    이걸 안 두면 하네스가 재는 게 "동시 세션 N개"가 아니라 "같은 순간에
+    밀어넣은 연결 N개"가 된다. 실제 음성 에이전트에서 N명이 같은 밀리초에
+    접속하는 상황은 없고, 우리가 알고 싶은 건 붙은 뒤의 지속 동시성이다.
+    """
     async with ResourceSampler(interval_s=1.0) as sampler:
         started = asyncio.get_running_loop().time()
         results: list[SessionResult] = await asyncio.gather(
-            *(run_session(url, wav_path, realtime=realtime) for _ in range(sessions))
+            *(
+                _ramped_session(url, wav_path, realtime, i, ramp_s)
+                for i in range(sessions)
+            )
         )
         wall = asyncio.get_running_loop().time() - started
 
@@ -39,6 +62,7 @@ async def run_wave(url: str, wav_path: str, sessions: int, realtime: bool) -> di
 
     report: dict = {
         "sessions": sessions,
+        "ramp_s": ramp_s,
         "wall_time_s": round(wall, 2),
         "ok": len(results) - len(failed),
         "failed": len(failed),
@@ -81,6 +105,12 @@ async def main() -> None:
     )
     parser.add_argument("--output", default="results/concurrency.json")
     parser.add_argument(
+        "--ramp-ms",
+        type=float,
+        default=100.0,
+        help="세션 간 연결 간격(ms). 0이면 동시 폭주 - 연결이 거부돼 측정이 깨진다.",
+    )
+    parser.add_argument(
         "--warmup",
         type=int,
         default=1,
@@ -90,14 +120,22 @@ async def main() -> None:
 
     for i in range(args.warmup):
         print(f"== warmup {i + 1}/{args.warmup} (버려짐)...", file=sys.stderr, flush=True)
-        warm = await run_wave(args.url, args.input, 1, realtime=not args.no_realtime)
+        warm = await run_wave(
+            args.url, args.input, 1, realtime=not args.no_realtime, ramp_s=args.ramp_ms / 1000
+        )
         if warm["failed"]:
             print(f"   warmup 실패: {warm.get('errors')}", file=sys.stderr, flush=True)
 
     reports = []
     for count in args.sessions:
         print(f"== {count} concurrent session(s)...", file=sys.stderr, flush=True)
-        report = await run_wave(args.url, args.input, count, realtime=not args.no_realtime)
+        report = await run_wave(
+            args.url,
+            args.input,
+            count,
+            realtime=not args.no_realtime,
+            ramp_s=args.ramp_ms / 1000,
+        )
         reports.append(report)
         e2e = report["latency_s"].get("e2e_response", {})
         print(
