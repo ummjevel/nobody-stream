@@ -49,9 +49,21 @@ class VoicePipeline:
 
 ## Roadmap
 
-- **Phase 1 — Streaming cascade**: Faster-Whisper → vLLM → streaming TTS, 단일 세션 E2E 스트리밍
-- **Phase 2 — Conversational**: VAD, barge-in, cancel/truncate, audio queue, session state
-- **Phase 3 — Scale**: 1/10/50 concurrent sessions, latency profiling, GPU utilization, batching
+- **Phase 1 — Streaming cascade** ✅: faster-whisper → vLLM(Qwen3-8B) → CosyVoice 3
+- **Phase 2 — Conversational** ✅: VAD, barge-in, cancel/truncate, audio queue,
+  session state, WebSocket 엔드포인트 (E2E 어댑터 실서버 검증만 남음)
+- **Phase 3 — Scale** (진행 중): 동시 세션 하네스·p50/p95·리소스 트래킹 완료,
+  1/10/50 실측은 H100에서
+
+로컬 4세션 실측에서 **TTS가 유일한 동시성 병목**으로 확인됐다 (LLM TTFT는 세션
+수와 무관하게 0.04초로 평평). 자세한 수치는 [`docs/roadmap.md`](docs/roadmap.md).
+
+두 트랙 모두 같은 벤치마크로 돌린다:
+
+```bash
+python benchmarks/run_turn_bench.py --config configs/cascade.yaml --input fixtures/hello_ko.wav
+python benchmarks/run_turn_bench.py --config configs/e2e.yaml     --input fixtures/hello_ko.wav
+```
 
 자세한 내용은 [`docs/roadmap.md`](docs/roadmap.md).
 
@@ -75,6 +87,7 @@ nobody-stream/
 │   └── metrics/           # latency/RTF/utilization 측정
 ├── benchmarks/            # 파이프라인 벤치마크 스크립트
 ├── configs/               # 파이프라인 구성 yaml
+├── scripts/slurm/         # sbatch 스크립트 (Qwen3-Omni 서빙 / 스모크 테스트)
 ├── examples/
 └── tests/
 ```

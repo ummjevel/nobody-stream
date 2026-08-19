@@ -29,6 +29,8 @@ models/
 data/
 outputs/
 results/
+logs/
+out/
 *.wav
 *.mp3
 *.flac
