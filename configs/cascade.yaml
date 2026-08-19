@@ -1,21 +1,34 @@
-# Phase 1 cascade pipeline 구성 예시.
-# 실제 컴포넌트 구현이 추가되면 이 파일로 파이프라인을 조립한다.
+# Phase 1 cascade pipeline 구성.
+# 선정 근거: docs/research/cascade-s2s-serving.md + 한국어 지원 조건 (2026-08-14 확정)
 pipeline: cascade
+
+vad:
+  backend: silero  # Phase 2에서 활성화
+  threshold: 0.5
 
 asr:
   backend: faster-whisper
   model: large-v3-turbo
   language: ko
   chunk_ms: 500
+  device: auto        # mac: cpu (CTranslate2는 Metal 미지원)
+  compute_type: default  # mac cpu: int8 권장
 
 llm:
   backend: vllm  # OpenAI-compatible endpoint
-  base_url: ${VLLM_BASE_URL}
-  model: ${LLM_MODEL}
+  base_url: ${VLLM_BASE_URL:-http://localhost:8000/v1}
+  model: Qwen/Qwen3-8B  # Apache-2.0, 한국어 품질 양호
   max_tokens: 256
 
 tts:
-  backend: tbd  # docs/research 결과에 따라 선정
+  backend: cosyvoice3
+  # Apache-2.0, 한국어 포함 9개 언어, first-packet ~150ms true streaming
+  # snapshot_download("FunAudioLLM/Fun-CosyVoice3-0.5B-2512", local_dir=...) 받은 경로
+  model_dir: ${COSYVOICE_MODEL_DIR}
+  # zero-shot voice cloning 기반이라 목소리를 정하는 한국어 프롬프트(음성+전사)가 필요
+  prompt_wav: ${COSYVOICE_PROMPT_WAV}    # 16kHz 한국어 화자 샘플 (3~10초)
+  prompt_text: ${COSYVOICE_PROMPT_TEXT}  # prompt_wav의 전사
+  fp16: true          # GPU 전용 — mac/CPU에서는 false
   sample_rate: 24000
 
 audio:

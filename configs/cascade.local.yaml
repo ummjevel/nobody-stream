@@ -1,0 +1,40 @@
+# 로컬(WSL2 + RTX 5090) 검증용 cascade 구성.
+#
+# whisper는 GPU에서 돈다. ctranslate2가 CUDA 12 런타임(cublas/cudnn)을 찾아야
+# 하므로 실행 스크립트가 LD_LIBRARY_PATH를 잡아준다 (scripts/local/serve_ws_wsl.sh).
+# 실측(2026-08-14): 5.6초 발화 전사가 GPU 0.45s vs CPU int8 4.42s.
+pipeline: cascade
+
+vad:
+  backend: silero
+  threshold: 0.5
+
+asr:
+  backend: faster-whisper
+  model: large-v3-turbo
+  language: ko
+  chunk_ms: 500
+  device: cuda
+  compute_type: float16
+  # 1이면 ctranslate2가 동시 요청을 직렬화해 세션 수만큼 latency가 늘어난다
+  num_workers: 4
+  # 세션 경로는 partial을 소비하지 않는다. 누적 재전사가 O(n^2)라 크게 잡는다.
+  partial_interval_s: 999
+
+llm:
+  backend: vllm
+  base_url: ${VLLM_BASE_URL:-http://localhost:8000/v1}
+  model: Qwen/Qwen3-8B
+  max_tokens: 256
+
+tts:
+  backend: cosyvoice3
+  model_dir: ${COSYVOICE_MODEL_DIR}
+  prompt_wav: ${COSYVOICE_PROMPT_WAV}
+  prompt_text: ${COSYVOICE_PROMPT_TEXT}
+  fp16: true
+  sample_rate: 24000
+
+audio:
+  input_sample_rate: 16000
+  channels: 1

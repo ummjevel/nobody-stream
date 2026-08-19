@@ -63,3 +63,10 @@ class VoicePipeline(ABC):
 
     @abstractmethod
     def run(self, audio: AsyncIterator[AudioChunk]) -> AsyncIterator[AudioChunk]: ...
+
+    def truncate(self, spoken_text: str) -> None:  # noqa: B027 - 선택적 훅, 기본은 no-op
+        """barge-in으로 턴이 잘렸을 때 실제 재생된 부분만 히스토리에 반영한다.
+
+        세션 레이어가 `run()` task를 cancel한 뒤 호출한다. 히스토리를 들지 않는
+        구현체(E2E 어댑터 등)는 구현하지 않아도 되므로 abstract가 아니다.
+        """

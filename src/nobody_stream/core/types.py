@@ -29,6 +29,9 @@ class AudioChunk:
     channels: int = 1
     sample_width: int = 2  # bytes per sample (s16le)
     timestamp: float = field(default_factory=now)
+    # 이 오디오가 대응하는 텍스트(보통 문장 단위). barge-in 시 "실제 재생된
+    # 만큼만 히스토리에 남기기" 위해 TTS 구현체가 채운다.
+    text: str | None = None
 
     @property
     def duration(self) -> float:

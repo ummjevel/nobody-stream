@@ -20,7 +20,15 @@ class CascadePipeline(VoicePipeline):
         asr: ASR,
         llm: LLM,
         tts: TTS,
-        system_prompt: str = "You are a helpful voice assistant. Keep replies short.",
+        # 실측(2026-08-14)에서 기본 프롬프트로는 마크다운 번호 목록이 나왔고,
+        # TTS가 "별표 별표 온도 조절"까지 읽으려 든다. 음성 출력임을 명시한다.
+        system_prompt: str = (
+            "You are a voice assistant. Your reply is read aloud by a "
+            "text-to-speech engine, so write it exactly as it should be spoken: "
+            "plain sentences only, no markdown, no bullet points, no numbered "
+            "lists, no emoji. Keep it to one or two short sentences unless the "
+            "user asks for detail. Reply in the language the user speaks."
+        ),
     ) -> None:
         self.asr = asr
         self.llm = llm
@@ -69,3 +77,13 @@ class CascadePipeline(VoicePipeline):
             yield chunk
 
         self.history.append(Message(role="assistant", content="".join(agent_text_parts)))
+
+    def truncate(self, spoken_text: str) -> None:
+        """barge-in으로 run()이 잘렸을 때: 실제 들린 부분만 assistant 턴으로 남긴다.
+
+        run()이 cancel되면 마지막 append가 실행되지 않으므로, 히스토리에는
+        user 발화만 남아 있다. 여기서 들린 만큼을 붙여 짝을 맞춘다.
+        아무것도 재생되지 않았다면 assistant 턴 자체를 만들지 않는다.
+        """
+        if spoken_text.strip():
+            self.history.append(Message(role="assistant", content=spoken_text))
