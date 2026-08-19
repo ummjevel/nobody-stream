@@ -52,3 +52,46 @@ def test_shipped_configs_load_with_defaults(monkeypatch: pytest.MonkeyPatch) -> 
 
     assert config["pipeline"] == "e2e"
     assert config["s2s"]["model"] == "Qwen/Qwen3-Omni-30B-A3B-Instruct"
+
+
+def test_asr_backend_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """backend 키로 whisper/nemotron 어댑터를 갈아끼운다 (실모델은 만들지 않는다)."""
+    import nobody_stream.asr as asr_module
+    from nobody_stream.config import build_asr
+
+    captured: dict[str, object] = {}
+
+    class Spy:
+        def __init__(self, **kwargs: object) -> None:
+            captured.update(kwargs)
+
+    monkeypatch.setattr(asr_module, "NemotronStreamingASR", Spy)
+    monkeypatch.setattr(asr_module, "FasterWhisperASR", Spy)
+
+    build_asr({"backend": "nemotron", "att_context_size": [56, 6], "device": "cuda"})
+    assert captured["att_context_size"] == [56, 6]
+    assert captured["language"] == "ko-KR"  # whisper의 "ko"와 기본값이 다르다
+    assert captured["model"] == "nvidia/nemotron-3.5-asr-streaming-0.6b"
+    assert captured["partial_interval_s"] == 0.0  # 재전사가 없어 partial이 공짜다
+
+    captured.clear()
+    build_asr({"backend": "faster-whisper", "model": "large-v3-turbo"})
+    assert captured["language"] == "ko"
+    assert captured["partial_interval_s"] == 1.0
+
+
+def test_unknown_asr_backend_fails_loudly() -> None:
+    from nobody_stream.config import build_asr
+
+    with pytest.raises(ValueError, match="unknown asr backend: whisper-cpp"):
+        build_asr({"backend": "whisper-cpp", "model": "x"})
+
+
+def test_cascade_config_still_selects_faster_whisper(monkeypatch: pytest.MonkeyPatch) -> None:
+    # nemotron 블록은 주석 처리된 상태여야 한다 — 기준선 구성이 바뀌면 헌장이 깨진다
+    for name in ("COSYVOICE_MODEL_DIR", "COSYVOICE_PROMPT_WAV", "COSYVOICE_PROMPT_TEXT"):
+        monkeypatch.setenv(name, "x")
+    config = load_config(str(Path(__file__).resolve().parents[1] / "configs" / "cascade.yaml"))
+
+    assert config["asr"]["backend"] == "faster-whisper"
+    assert "att_context_size" not in config["asr"]

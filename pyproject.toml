@@ -18,6 +18,10 @@ dependencies = [
 [project.optional-dependencies]
 vad = ["silero-vad>=5.1", "torch>=2.3"]
 asr = ["faster-whisper>=1.1"]
+# 실험 후보 B. transformers 5.x는 CosyVoice 스택과 공존이 안 되므로 별도 venv에 깐다
+# (scripts/local/setup_nemotron_wsl.sh → ~/venvs/nemo). librosa는 transformers가
+# 자동으로 끌고 오지 않는 NemotronAsrStreamingFeatureExtractor의 하드 의존성이다.
+asr-nemotron = ["transformers>=5.13", "torch>=2.3", "librosa>=0.10", "accelerate>=1.0"]
 llm = ["openai>=1.60"]  # vLLM OpenAI-compatible server client
 tts = ["soundfile>=0.12"]
 serving = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "websockets>=13.0"]

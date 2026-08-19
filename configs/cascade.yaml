@@ -14,6 +14,25 @@ asr:
   device: auto        # mac: cpu (CTranslate2는 Metal 미지원)
   compute_type: default  # mac cpu: int8 권장
 
+# 실험 후보 B (docs/experiments.md): Nemotron 3.5 ASR streaming 0.6B.
+# whisper의 "누적 버퍼 재전사"(O(n^2))를 cache-aware true streaming으로 대체한다.
+# 전용 venv 필요: scripts/local/setup_nemotron_wsl.sh → ~/venvs/nemo
+# A/B 품질 비교: scripts/local/asr_ab_wsl.sh
+#
+# asr:
+#   backend: nemotron
+#   model: nvidia/nemotron-3.5-asr-streaming-0.6b  # OpenMDW-1.1, 게이팅 없음
+#   language: ko-KR   # prompt_dictionary 기준 "ko"/"ko-KO"/"ko-KR" 모두 id 14
+#   device: cuda      # auto | cuda | cpu (device_map으로 그대로 전달)
+#   compute_type: bfloat16   # default(모델 기본) | float16 | bfloat16 | float32
+#   # att_context_size = [left, right]. right(=lookahead token) 값이 청크 길이를 정한다:
+#   #   [56, 0] = 80ms / [56, 3] = 320ms / [56, 6] = 560ms / [56, 13] = 1.12s
+#   # processor_config.json의 supported_num_lookahead_tokens = [3, 0, 6, 13] —
+#   # 모델 카드 본문에 나오는 [56, 1](160ms)은 HF processor 경로에서 선택 불가.
+#   att_context_size: [56, 3]
+#   # 재전사가 없어 partial이 공짜다. whisper처럼 크게 잡을 이유가 없다.
+#   partial_interval_s: 0
+
 llm:
   backend: vllm  # OpenAI-compatible endpoint
   base_url: ${VLLM_BASE_URL:-http://localhost:8000/v1}

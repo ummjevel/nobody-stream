@@ -11,6 +11,7 @@
 | GPU 배분 | vLLM 0.62 + CosyVoice + whisper | 셋을 합쳐 약 29GB/32.6GB. vLLM을 0.75로 두면 whisper가 GPU에 못 올라간다 |
 | CosyVoice venv | `~/venvs/cosy` (WSL) | py3.10, `setup_cosy_wsl.sh`로 재구성 가능 |
 | nobody-stream venv | `~/venvs/stream` (WSL) | py3.12, `-e` 설치 (ASR/LLM 스모크용) |
+| Nemotron ASR venv | `~/venvs/nemo` (WSL) | py3.12, `setup_nemotron_wsl.sh`. 실험 후보 B 전용 — cosy와 절대 섞지 말 것 |
 | CosyVoice 레포 | `~/CosyVoice` (WSL) | `--recursive` 클론 (Matcha-TTS 서브모듈 포함) |
 | CosyVoice 3 모델 | `~/models/Fun-CosyVoice3-0.5B` (WSL) | |
 | Qwen3-8B | `~/.cache/huggingface` (WSL) | |
@@ -27,6 +28,12 @@ bash scripts/local/asr_smoke_wsl.sh   # whisper CPU int8 스트리밍 전사
 bash scripts/local/llm_smoke_wsl.sh   # vLLM 한국어 스트리밍 + TTFT
 bash scripts/local/tts_smoke_wsl.sh   # CosyVoice3 문장 스트리밍 합성 → out/tts_smoke.wav
 bash scripts/local/vad_smoke_wsl.sh   # Silero VAD speech start/end (GPU 불필요)
+
+# 2b. 실험 후보 B: ASR 백엔드 A/B (품질 게이트, docs/experiments.md)
+bash scripts/local/setup_nemotron_wsl.sh   # ~/venvs/nemo 구성 (1회)
+bash scripts/local/make_fixtures_wsl.sh    # WAV는 gitignore라 워크트리마다 재생성
+DEVICE=cpu  bash scripts/local/asr_ab_wsl.sh   # CER 비교 (GPU 안 씀)
+DEVICE=cuda bash scripts/local/asr_ab_wsl.sh   # GPU 단독일 때만
 
 # 3. 전체 cascade 단일 턴 벤치마크
 bash scripts/local/run_cascade_wsl.sh   # → out/turn_out.wav + metrics JSON
@@ -93,6 +100,12 @@ Windows에서 실행할 때는 `wsl -d Ubuntu -- bash -lc "tr -d '\r' < /mnt/c/.
   초기에 CPU로 두었던 판단은 틀렸다.
 - **동시 전사가 직렬화**: `WhisperModel(num_workers=1)` 기본값 탓. 4동시가 단일의
   3.95배 → `num_workers=4`로 2.12배. config에 `asr.num_workers`로 노출.
+- **Nemotron processor `ImportError: requires the librosa library`**: transformers가
+  `NemotronAsrStreamingFeatureExtractor`의 librosa 의존을 자동으로 끌고 오지 않는다.
+  모델 카드에도 없다 → `setup_nemotron_wsl.sh`가 명시 설치.
+- **Nemotron `num_lookahead_tokens=1` 거부**: 모델 카드 본문은 `[56,1]`(160ms)을
+  선택지로 적어두었지만 `processor_config.json`의 `supported_num_lookahead_tokens`는
+  `[3, 0, 6, 13]`뿐이다. 실제로 쓸 수 있는 청크는 80ms/320ms/560ms/1.12s.
 - **(미해결, 무해)** 스트림 종료 후 httpcore "generator didn't stop after athrow()"
   노이즈 — 측정/결과에 영향 없음
 

@@ -88,6 +88,15 @@ def _build_cascade(config: dict[str, Any]) -> VoicePipeline:
 
 
 def build_asr(asr_cfg: dict[str, Any]) -> Any:
+    backend = asr_cfg.get("backend", "faster-whisper")
+    if backend in ("faster-whisper", "faster_whisper", "whisper"):
+        return _build_faster_whisper(asr_cfg)
+    if backend in ("nemotron", "nemotron-3.5-asr"):
+        return _build_nemotron(asr_cfg)
+    raise ValueError(f"unknown asr backend: {backend}")
+
+
+def _build_faster_whisper(asr_cfg: dict[str, Any]) -> Any:
     from nobody_stream.asr import FasterWhisperASR
 
     return FasterWhisperASR(
@@ -97,6 +106,28 @@ def build_asr(asr_cfg: dict[str, Any]) -> Any:
         compute_type=asr_cfg.get("compute_type", "default"),
         partial_interval_s=asr_cfg.get("partial_interval_s", 1.0),
         num_workers=asr_cfg.get("num_workers", 1),
+    )
+
+
+def _build_nemotron(asr_cfg: dict[str, Any]) -> Any:
+    """Nemotron 3.5 ASR streaming (실험 후보 B).
+
+    language 기본값이 whisper("ko")와 다르다 — 이 모델은 로케일 코드로 프롬프트를
+    거는데 prompt_dictionary에 "ko"와 "ko-KR"이 모두 14번으로 들어 있어서 둘 다
+    통하지만, 설정 파일에는 모델 카드 표기인 "ko-KR"을 쓴다.
+    partial_interval_s 기본값도 다르다: 재전사가 없어 partial이 공짜라 0(청크마다).
+    """
+    from nobody_stream.asr import NemotronStreamingASR
+    from nobody_stream.asr.nemotron_asr import DEFAULT_MODEL
+
+    return NemotronStreamingASR(
+        model=asr_cfg.get("model", DEFAULT_MODEL),
+        language=asr_cfg.get("language", "ko-KR"),
+        device=asr_cfg.get("device", "auto"),
+        compute_type=asr_cfg.get("compute_type", "default"),
+        num_lookahead_tokens=asr_cfg.get("num_lookahead_tokens", 3),
+        att_context_size=asr_cfg.get("att_context_size"),
+        partial_interval_s=asr_cfg.get("partial_interval_s", 0.0),
     )
 
 
