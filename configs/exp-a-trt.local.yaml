@@ -1,0 +1,65 @@
+# 후보 A + TensorRT 측정용 - configs/cascade.local.yaml 에서 TTS 가속만 켠 사본.
+# 배포 config 는 스위치가 꺼져 있어야 한다는 테스트가 있어 별도 파일로 둔다.
+# 측정 시 서빙 LLM 의 --gpu-memory-utilization 을 함께 낮추고, 같은 예산의
+# 기준선을 따로 재서 비교한다 (docs/experiments.md 수정 이력 참고).
+# 로컬(WSL2 + RTX 5090) 검증용 cascade 구성.
+#
+# whisper는 GPU에서 돈다. ctranslate2가 CUDA 12 런타임(cublas/cudnn)을 찾아야
+# 하므로 실행 스크립트가 LD_LIBRARY_PATH를 잡아준다 (scripts/local/serve_ws_wsl.sh).
+# 실측(2026-08-14): 5.6초 발화 전사가 GPU 0.45s vs CPU int8 4.42s.
+pipeline: cascade
+
+vad:
+  backend: silero
+  threshold: 0.5
+
+asr:
+  backend: faster-whisper
+  model: large-v3-turbo
+  language: ko
+  chunk_ms: 500
+  device: cuda
+  compute_type: float16
+  # 1이면 ctranslate2가 동시 요청을 직렬화해 세션 수만큼 latency가 늘어난다
+  num_workers: 4
+  # 세션 경로는 partial을 소비하지 않는다. 누적 재전사가 O(n^2)라 크게 잡는다.
+  partial_interval_s: 999
+
+llm:
+  backend: vllm
+  base_url: ${VLLM_BASE_URL:-http://localhost:8000/v1}
+  model: Qwen/Qwen3-8B
+  max_tokens: 256
+
+tts:
+  backend: cosyvoice3
+  model_dir: ${COSYVOICE_MODEL_DIR}
+  prompt_wav: ${COSYVOICE_PROMPT_WAV}
+  prompt_text: ${COSYVOICE_PROMPT_TEXT}
+  # upstream이 CosyVoice3의 fp16 TRT에 성능 문제를 경고하고(DiT tensorRT
+  # fp16 engine have some performance issue) 공식 예제도 fp16=False를 쓴다.
+  # 이 값은 정밀도만이 아니라 TRT plan 파일명을 고른다. 미리 빌드한 plan과
+  # 어긋나면 모델 로드 중 엔진 빌드가 시작돼 첫 세션에서 수 분이 날아간다.
+  fp16: false
+  sample_rate: 24000
+  # --- 가속 스위치 (docs/experiments.md 후보 A). baseline 은 셋 다 off 로 측정했다 ---
+  # 켤 때는 vLLM/WS 서버를 내렸다 올리고, 구성당 3회 p50 을 취한다(공통 측정 규약).
+  # load_vllm: speech token LLM 을 vLLM 엔진으로. ~/venvs/cosy 에는 vllm 이 없다 →
+  #   scripts/local/setup_cosy_vllm.sh 로 만든 ~/venvs/cosy-vllm 에서 서버를 띄울 것.
+  #   5090 에는 Qwen3-8B(0.62) + whisper 가 이미 올라가 있어 추가 0.2 선점이 OOM 될 수 있다.
+  load_vllm: true
+  # upstream은 0.2(32GB 카드에서 6.5GB)를 하드코딩하는데 서빙 LLM이 Qwen3-8B라
+  # 그만큼 양보할 수 없다(bf16 가중치만 16.4GB). 0.5B 모델엔 과한 값이기도 하다.
+  vllm_gpu_memory_utilization: 0.08
+  # load_trt: flow-matching decoder(DiT)를 TensorRT 로. 플랜이 없으면 로드 중에 빌드가
+  #   시작되어 첫 세션 latency 가 통째로 오염된다 → scripts/local/build_cosy_trt.sh 선행.
+  #   sm_120(Blackwell) 에서 빌드가 깨지는 것이 이 후보의 주 리스크다. 실패는 기록 대상.
+  #   fp16: true 인 채로 켜면 fp16 플랜(flow.decoder.estimator.fp16.mygpu.plan)을 찾는데,
+  #   upstream 은 DiT fp16 TRT 엔진의 성능 문제를 경고한다. fp32 플랜으로 재려면 fp16 도 false.
+  load_trt: true
+  # trt_concurrent: TRT context 풀. 4세션 측정 시 4 까지 올려본다(메모리와 트레이드오프).
+  trt_concurrent: 4
+
+audio:
+  input_sample_rate: 16000
+  channels: 1

@@ -120,6 +120,11 @@ def build_tts(tts_cfg: dict[str, Any]) -> Any:
         prompt_wav=tts_cfg["prompt_wav"],
         prompt_text=tts_cfg["prompt_text"],
         fp16=tts_cfg.get("fp16", True),
+        # 가속 스위치: 기본 off라 설정에 없으면 기존 구성 그대로 뜬다
+        load_vllm=tts_cfg.get("load_vllm", False),
+        load_trt=tts_cfg.get("load_trt", False),
+        trt_concurrent=tts_cfg.get("trt_concurrent", 1),
+        vllm_gpu_memory_utilization=tts_cfg.get("vllm_gpu_memory_utilization"),
     )
 
 

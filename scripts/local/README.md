@@ -43,6 +43,29 @@ PYTHONPATH=src:benchmarks ~/venvs/cosy/bin/python \
 
 로컬(5090)에서는 whisper가 CPU라 4세션 정도가 상한이다. 1/10/50은 H100에서.
 
+## 후보 A — CosyVoice 가속 스위치 (docs/experiments.md)
+
+`configs/cascade.local.yaml` 의 `tts.load_vllm` / `tts.load_trt` / `tts.trt_concurrent`.
+baseline 은 셋 다 off 로 측정했으므로 커밋된 기본값은 off 를 유지한다.
+
+```bash
+# TRT: 엔진을 미리 빌드한다. 서버를 내린 상태에서만 (GPU를 크게 쓴다)
+bash scripts/local/build_cosy_trt.sh                    # fp32 플랜 (upstream 권장)
+bash scripts/local/build_cosy_trt.sh --install-runtime ~/venvs/cosy
+# vLLM: ~/venvs/cosy 를 건드리지 않고 별도 venv 를 만든다
+bash scripts/local/setup_cosy_vllm.sh --dry-run
+bash scripts/local/setup_cosy_vllm.sh
+COSY_VENV=~/venvs/cosy-vllm bash scripts/local/serve_ws_wsl.sh
+```
+
+주의점:
+- 플랜 파일명이 `tts.fp16` 값에 묶인다(`flow.decoder.estimator.{fp16|fp32}.mygpu.plan`).
+  빌드와 config 가 어긋나면 **서버 기동 중에** onnx→trt 재빌드가 시작돼 첫 측정이 오염된다.
+- upstream 은 CosyVoice3(DiT)의 fp16 TRT 엔진 성능 문제를 경고한다. 공식 예제는
+  `load_trt=True, fp16=False` 조합이다.
+- `load_vllm` 은 첫 로드에서 `{model_dir}/vllm` 으로 가중치를 export 하고(1회성),
+  vLLM 엔진이 `gpu_memory_utilization=0.2` 를 하드코딩으로 추가 선점한다.
+
 `session_smoke_wsl.sh`는 "발화 → (답변 중) 끼어들기" fixture를 만들어 돌린다.
 기대 결과: `turns=2 barge_ins=1`, 그리고 잘린 턴의 assistant 메시지가 실제
 재생된 문장까지만 남는 것.

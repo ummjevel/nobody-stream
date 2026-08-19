@@ -33,6 +33,22 @@ tts:
   prompt_text: ${COSYVOICE_PROMPT_TEXT}  # prompt_wav의 전사
   fp16: true          # GPU 전용 — mac/CPU에서는 false
   sample_rate: 24000
+  # --- 가속 스위치 (docs/experiments.md 후보 A). 기본값은 baseline 그대로 off ---
+  # speech token LLM(Qwen 0.5B)을 vLLM 엔진으로 교체. 첫 실행 시 {model_dir}/vllm 으로
+  # 가중치를 export하며 upstream이 gpu_memory_utilization=0.2 를 하드코딩해 GPU를 더 쓴다.
+  # 별도 venv 필요: scripts/local/setup_cosy_vllm.sh
+  load_vllm: false
+  # flow-matching decoder(DiT estimator)를 TensorRT 엔진으로 교체.
+  # 플랜 파일이 없으면 "모델 로드 중에" onnx→trt 빌드가 돌아 첫 측정이 오염된다 →
+  # scripts/local/build_cosy_trt.sh 로 미리 빌드할 것.
+  # 위험: RTX 5090 은 sm_120(Blackwell)이라 DiT 그래프의 TRT 빌드가 실패할 수 있다.
+  # 실패하면 그 사실을 기록하고 load_vllm 단독 결과로 판정한다(실험 헌장 후보 A).
+  # 또한 upstream 은 CosyVoice3 의 fp16 TRT 엔진에 성능 문제가 있다고 경고한다
+  # (공식 예제는 load_trt=true + fp16=false 조합). fp16 값이 플랜 파일명도 결정한다.
+  load_trt: false
+  # TRT execution context 풀 크기. 동시 세션 수만큼 두어야 decoder 가 직렬화되지
+  # 않지만 context 하나마다 GPU 메모리를 더 먹는다. load_trt: false 면 무시된다.
+  trt_concurrent: 1
 
 audio:
   input_sample_rate: 16000
