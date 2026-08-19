@@ -20,6 +20,7 @@ import sys
 import wave
 from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import Any
 
 from nobody_stream.config import build_pipeline, load_config
 from nobody_stream.core.interfaces import VoicePipeline
@@ -88,15 +89,21 @@ async def main() -> None:
             wav.writeframes(b"".join(c.data for c in out_chunks))
         print(f"audio written: {out_path} ({metrics.audio_duration:.2f}s)", file=sys.stderr)
 
+    report: dict[str, Any] = {
+        "pipeline": config.get("pipeline", "cascade"),
+        "user_text": pipeline.history[-2].content if len(pipeline.history) >= 2 else "",
+        "agent_text": pipeline.history[-1].content if pipeline.history else "",
+        "audio_duration_s": round(metrics.audio_duration, 3),
+        "latency_s": {k: round(v, 3) for k, v in metrics.summary().items()},
+    }
+    # ASR 연산량(전사 호출 횟수 × 오디오 길이) — 헌장 D 후보의 대체 채택 기준.
+    # cascade + faster-whisper 일 때만 있다.
+    if (stats := getattr(getattr(pipeline, "asr", None), "last_stats", None)) is not None:
+        report["asr_compute"] = {"policy": pipeline.asr.policy, **stats.summary()}
+
     print(
         json.dumps(
-            {
-                "pipeline": config.get("pipeline", "cascade"),
-                "user_text": pipeline.history[-2].content if len(pipeline.history) >= 2 else "",
-                "agent_text": pipeline.history[-1].content if pipeline.history else "",
-                "audio_duration_s": round(metrics.audio_duration, 3),
-                "latency_s": {k: round(v, 3) for k, v in metrics.summary().items()},
-            },
+            report,
             ensure_ascii=False,
             indent=2,
         )

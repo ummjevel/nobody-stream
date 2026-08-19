@@ -13,6 +13,11 @@ asr:
   chunk_ms: 500
   device: auto        # mac: cpu (CTranslate2는 Metal 미지원)
   compute_type: default  # mac cpu: int8 권장
+  # 스트리밍 정책 (실험 헌장 D 후보의 A/B 스위치)
+  #   greedy          : 누적 버퍼를 매번 통째로 재전사 (기존 동작, O(n^2))
+  #   local_agreement : LocalAgreement-2 — 두 가설의 공통 접두사만 확정하고
+  #                     그 지점까지 오디오 버퍼를 잘라낸다
+  policy: greedy
 
 llm:
   backend: vllm  # OpenAI-compatible endpoint

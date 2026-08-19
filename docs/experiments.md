@@ -85,6 +85,14 @@ whisper 를 유지한 채 중복 디코딩만 제거하는 최소 변경. **B �
 - **채택**: CER 악화 없이(±0.5%p) 4세션 p50 `asr_final` **20% 이상 개선**(≤ 0.71s),
   또는 ASR 연산량(전사 호출 횟수 × 오디오 길이) **40% 이상 감소**
 
+측정 방법(임계값 변경 아님): `asr.policy: greedy | local_agreement` 를 바꿔 A/B 한다.
+연산량은 발화마다 서버 로그의 `asr compute: calls=... decoded=...` 로 나오고,
+`benchmarks/run_turn_bench.py` 출력의 `asr_compute` 블록에도 같은 값이 담긴다.
+주의 두 가지 — (1) `partial_interval_s` 가 크면(현행 local 설정은 999) 두 정책 모두
+발화당 전사 1회라 연산량이 같다. 반드시 양쪽을 같은 주기로 맞춰 잰다.
+(2) whisper 는 mel 을 30초로 패딩하므로 실제 GPU 시간은 `decoded` 보다 `calls` 에
+가깝게 붙는다. 헌장 지표는 `decoded` 지만 판정 시 두 값을 같이 본다.
+
 ## 제외한 후보와 이유
 
 - **SimulStreaming (AlignAtt)** — 현 SOTA 스트리밍 정책이지만 PolyForm Noncommercial 이라

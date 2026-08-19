@@ -20,6 +20,17 @@ asr:
   num_workers: 4
   # 세션 경로는 partial을 소비하지 않는다. 누적 재전사가 O(n^2)라 크게 잡는다.
   partial_interval_s: 999
+  # 기본은 기존 동작. 헌장 D 후보를 잴 때만 local_agreement 로 바꾼다.
+  #
+  # 주의: policy 만 바꾸면 비교가 안 된다. partial_interval_s 가 999 면 두 정책 모두
+  # 발화당 전사 1회라 연산량이 같다. A/B 는 양쪽 다 partial_interval_s: 1.0 으로
+  # 맞춘 뒤 `asr compute:` 로그의 calls / decoded 를 비교해야 한다.
+  policy: greedy
+  # local_agreement 전용. 버퍼가 이 길이를 넘을 때만 절단이 일어나므로, 대화 턴이
+  # 짧으면(<15s) 절단이 아예 안 걸리고 연산량 이득은 "final 전체 재전사 생략" 뿐이다.
+  # 헌장의 연산량 40% 감소를 노리려면 낮춰야 하는데, 문맥이 짧아지는 만큼 CER
+  # ±0.5%p 게이트를 같이 확인해야 한다.
+  buffer_trimming_s: 15.0
 
 llm:
   backend: vllm

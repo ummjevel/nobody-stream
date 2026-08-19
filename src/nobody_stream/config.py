@@ -97,6 +97,9 @@ def build_asr(asr_cfg: dict[str, Any]) -> Any:
         compute_type=asr_cfg.get("compute_type", "default"),
         partial_interval_s=asr_cfg.get("partial_interval_s", 1.0),
         num_workers=asr_cfg.get("num_workers", 1),
+        # 기본값은 기존 동작(greedy). 실험 헌장 D 후보는 여기만 바꿔 A/B 한다.
+        policy=asr_cfg.get("policy", "greedy"),
+        buffer_trimming_s=asr_cfg.get("buffer_trimming_s", 15.0),
     )
 
 
