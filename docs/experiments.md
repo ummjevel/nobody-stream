@@ -103,3 +103,35 @@ whisper 를 유지한 채 중복 디코딩만 제거하는 최소 변경. **B �
 | B. Nemotron ASR | 미실행 | | |
 | C. Smart Turn v3 | 미실행 | | |
 | D. LocalAgreement-2 | B 결과 대기 | | |
+
+## 수정 이력
+
+### 2026-08-19 — A 후보의 GPU 예산 문제 (측정 전 발견)
+
+A 구현 중 upstream 코드에서 확인된 사실: `CosyVoice2Model.load_vllm()` 안에
+`gpu_memory_utilization=0.2` 가 **하드코딩**되어 있다. RTX 5090 기준 약 6.5GB 를
+추가로 요구하는데, 지금 스택은 이미 31.3/32.6GB 를 쓰고 있어 그대로는 OOM 이다.
+즉 A 를 측정하려면 Qwen3-8B 서버의 `--gpu-memory-utilization` 을 0.62 에서 낮춰야 한다.
+
+이건 임계값이 아니라 **측정 프로토콜**의 문제다. GPU 예산이 다른 두 구성을 비교하면
+"가속이 효과 있었나"와 "메모리를 더 줬나"가 섞인다. 따라서:
+
+- 기준선을 A 와 **동일한 GPU 예산**으로 한 번 더 측정해 `results/baseline-equal-budget-*.json`
+  으로 남긴다. A 의 판정은 이 동일 예산 기준선과 비교한다.
+- 원래 임계값(4세션 p50 `tts_ttfa` ≤ 14.80s)은 **절대값으로 유지**한다. 예산을 줄여서
+  기준선이 나빠졌다고 통과 문턱까지 같이 낮추면 판정이 무의미해진다.
+- 따라서 A 는 두 조건을 모두 만족해야 채택한다: 절대값 14.80s 이하, 그리고 동일 예산
+  기준선 대비 30% 이상 개선.
+
+함께 기록해 둘 upstream 제약 (측정 시 반영):
+
+- `fp16` 는 정밀도만이 아니라 TRT plan **파일명**을 고른다
+  (`flow.decoder.estimator.{fp16|fp32}.mygpu.plan`). 미리 빌드한 plan 과 `tts.fp16` 이
+  어긋나면 모델 로드 중에 onnx→trt 빌드가 조용히 시작돼 첫 세션 안에서 수 분이 날아간다.
+  `tts_ttfa` 가 통째로 오염되므로 반드시 일치시킬 것.
+- upstream 이 CosyVoice3 의 fp16 TRT 를 경고하고 있고(`DiT tensorRT fp16 engine have some
+  performance issue`), 공식 예제도 `load_trt=True, load_vllm=True, fp16=False` 를 쓴다.
+  우리 로컬 설정은 `fp16: true` 라 TRT 구성은 `fp16: false` 로 가야 하는데, 이 역시
+  기준선과 다른 조건이므로 결과에 명시한다.
+- `~/venvs/cosy` 에는 tensorrt 도 vllm 도 없다(setup 스크립트가 의도적으로 제외).
+  두 구성 모두 측정 전에 별도 환경 준비가 필요하다.
