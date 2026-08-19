@@ -1,0 +1,26 @@
+# E2E S2S pipeline 구성.
+# 선정 근거 (2026-08-14 확정): 한국어 음성 "출력"이 공식 지원되는 유일한 오픈 웨이트 E2E 모델.
+# Apache-2.0 + Thinker-Talker 스트리밍 + vLLM-Omni 서빙 경로 + 공식 FP8 체크포인트.
+# (Moshi=영어, GLM-4-Voice/Step-Audio 2=중·영, Qwen2.5-Omni=한국어 입력만 가능)
+pipeline: e2e
+
+s2s:
+  backend: vllm-omni
+  base_url: ${VLLM_OMNI_BASE_URL:-http://localhost:8091/v1}
+  # 단일 세션 latency 측정: BF16 (H100 80GB 1장, audio-only면 여유 있음)
+  # 동시성 실험(Phase 3): FP8 체크포인트로 전환해 KV cache 확보
+  model: ${QWEN_OMNI_MODEL:-Qwen/Qwen3-Omni-30B-A3B-Instruct}
+  # 동시성 실험은 Qwen/Qwen3-Omni-30B-A3B-Instruct-FP8
+  return_audio: true  # S2S이므로 talker 필수
+  language: ko
+  max_tokens: 256
+  output_sample_rate: 24000
+
+# GPU 없을 때의 한국어 E2E 기준선 (같은 VoicePipeline 인터페이스로 래핑)
+# s2s:
+#   backend: openai-realtime
+#   model: gpt-realtime
+
+audio:
+  input_sample_rate: 16000
+  channels: 1
