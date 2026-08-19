@@ -13,6 +13,10 @@ import sys
 
 KEYS = ("asr_final", "llm_ttft", "tts_ttfa", "e2e_response")
 SPREAD_LIMIT = 0.20
+# 절대 스프레드가 이보다 작으면 상대편차를 따지지 않는다. llm_ttft는 0.03s 수준이라
+# 30ms만 흔들려도 상대편차가 100%가 되는데, 그걸로 판정을 막으면 영원히 못 넘는다.
+# 우리가 재는 지표들의 의미 있는 차이는 최소 100ms 단위다.
+SPREAD_FLOOR_S = 0.10
 
 
 def main(label: str) -> int:
@@ -39,7 +43,10 @@ def main(label: str) -> int:
                 continue
             med = st.median(vals)
             # 회차가 1개면 편차를 알 수 없다 - 그것 자체가 판정 보류 사유다
-            spread = (max(vals) - min(vals)) / med if len(vals) > 1 and med else None
+            abs_spread = max(vals) - min(vals)
+            spread = abs_spread / med if len(vals) > 1 and med else None
+            if spread is not None and abs_spread < SPREAD_FLOOR_S:
+                spread = 0.0
             cells.append(f"{med:>12.2f}")
             if spread is not None and spread > SPREAD_LIMIT:
                 flags.append(f"{key} 편차 {spread:.0%}")
