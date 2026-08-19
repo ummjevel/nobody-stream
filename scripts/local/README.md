@@ -34,7 +34,12 @@ bash scripts/local/run_cascade_wsl.sh   # → out/turn_out.wav + metrics JSON
 # 4. Phase 2 세션 + barge-in (실컴포넌트)
 bash scripts/local/session_smoke_wsl.sh # → out/session_out.wav + 히스토리 출력
 
-# 5. WebSocket 서버 + 동시성 벤치 (터미널 2개)
+# 5. 턴 종료 정책 A/B (CPU 전용 — GPU 실험과 병렬로 돌려도 된다)
+bash scripts/local/make_fixtures_wsl.sh turn   # fixtures/turn (완결 10 + 미완결 10)
+bash scripts/local/turn_eval_wsl.sh            # 침묵 임계값 vs smart-turn v3
+bash scripts/local/turn_eval_wsl.sh --verify-features  # log-mel이 upstream과 같은지만 확인
+
+# 6. WebSocket 서버 + 동시성 벤치 (터미널 2개)
 bash scripts/local/serve_ws_wsl.sh                                    # 터미널 1
 PYTHONPATH=src:benchmarks ~/venvs/cosy/bin/python \
     benchmarks/run_concurrency_bench.py --sessions 1 2 4 \
@@ -42,6 +47,11 @@ PYTHONPATH=src:benchmarks ~/venvs/cosy/bin/python \
 ```
 
 로컬(5090)에서는 whisper가 CPU라 4세션 정도가 상한이다. 1/10/50은 H100에서.
+
+`turn_eval_wsl.sh`는 smart-turn ONNX가 `~/models/smart-turn/`에 있어야 한다
+(`SMART_TURN_ONNX`로 덮어쓸 수 있다). fixture를 실시간 속도로 재생하므로 정책당
+약 2분 걸린다. 결과 해석과 판정은 `docs/experiments.md` 후보 C 참고 — **탈락**했다.
+
 
 `session_smoke_wsl.sh`는 "발화 → (답변 중) 끼어들기" fixture를 만들어 돌린다.
 기대 결과: `turns=2 barge_ins=1`, 그리고 잘린 턴의 assistant 메시지가 실제

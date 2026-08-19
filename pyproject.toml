@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 vad = ["silero-vad>=5.1", "torch>=2.3"]
+turn = ["onnxruntime>=1.19"]  # smart-turn v3 semantic endpointing (CPU)
 asr = ["faster-whisper>=1.1"]
 llm = ["openai>=1.60"]  # vLLM OpenAI-compatible server client
 tts = ["soundfile>=0.12"]

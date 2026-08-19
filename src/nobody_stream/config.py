@@ -12,7 +12,7 @@ from typing import Any
 
 import yaml
 
-from nobody_stream.core.interfaces import VAD, VoicePipeline
+from nobody_stream.core.interfaces import VAD, TurnDetector, VoicePipeline
 
 # ${VAR} 또는 ${VAR:-기본값}
 _ENV_VAR = re.compile(r"\$\{(\w+)(?::-([^}]*))?\}")
@@ -130,3 +130,31 @@ def build_vad(config: dict[str, Any]) -> VAD:
         sampling_rate=config.get("audio", {}).get("input_sample_rate", 16_000),
         min_silence_duration_ms=vad_cfg.get("min_silence_duration_ms", 500),
     )
+
+
+def build_turn_detector(config: dict[str, Any]) -> TurnDetector | None:
+    """`turn:` 섹션 → semantic endpointing 구현체. 기본은 None(=기존 침묵 정책).
+
+    실험 후보 C(docs/experiments.md)를 A/B 하기 위한 스위치다. 설정이 없거나
+    backend가 silence면 None을 돌려주고, 세션은 지금까지처럼 VAD 침묵만 본다.
+    """
+    turn_cfg = config.get("turn") or {}
+    backend = turn_cfg.get("backend", "silence")
+    if backend in ("silence", "none", None) or not turn_cfg.get("enabled", True):
+        return None
+    if backend != "smart-turn-v3":
+        raise ValueError(f"unknown turn backend: {backend}")
+
+    from nobody_stream.turn import SmartTurnDetector
+
+    return SmartTurnDetector(
+        model_path=turn_cfg["model_path"],
+        threshold=turn_cfg.get("threshold", 0.5),
+        window_s=turn_cfg.get("window_s", 8.0),
+        num_threads=turn_cfg.get("num_threads", 1),
+    )
+
+
+def turn_grace_ms(config: dict[str, Any]) -> int:
+    """미완결 판정 후 강제 커밋까지의 상한(ms)."""
+    return int((config.get("turn") or {}).get("grace_ms", 2000))

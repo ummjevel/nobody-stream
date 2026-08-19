@@ -1,0 +1,232 @@
+[
+  {
+    "id": "complete_00",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "안녕하세요, 오늘 날씨가 정말 좋네요."
+    ],
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_01",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "이번 주말에 영화 보러 갈까 생각 중이에요."
+    ],
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_02",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "회의는 오후 세 시에 시작합니다."
+    ],
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_03",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "제 이름은 김지훈이고 마케팅 팀에서 일하고 있습니다."
+    ],
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_04",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "커피 한 잔 부탁드려도 될까요?"
+    ],
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_05",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "어제 주문한 물건이 아직 도착하지 않았어요."
+    ],
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_06",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "그 문제는 이미 해결됐다고 들었습니다."
+    ],
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_07",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "다음 발표는 제가 준비하겠습니다."
+    ],
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_08",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "지금 바로 출발하면 늦지 않을 거예요."
+    ],
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "complete_09",
+    "label": "complete",
+    "mode": "single",
+    "parts": [
+      "도와주셔서 정말 감사합니다."
+    ],
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 0.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_breath_00",
+    "label": "incomplete",
+    "mode": "breath",
+    "parts": [
+      "그러니까 제가 어제 저녁에 친구를 만나서 이야기를 좀 나눴어요."
+    ],
+    "split_after_words": 4,
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.7,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_breath_01",
+    "label": "incomplete",
+    "mode": "breath",
+    "parts": [
+      "제가 말씀드리고 싶은 건 결과보다 과정이 중요하다는 점이에요."
+    ],
+    "split_after_words": 4,
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 0.9,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_breath_02",
+    "label": "incomplete",
+    "mode": "breath",
+    "parts": [
+      "어제 보내주신 자료를 보다가 몇 가지 궁금한 점이 생겼습니다."
+    ],
+    "split_after_words": 4,
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.6,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_breath_03",
+    "label": "incomplete",
+    "mode": "breath",
+    "parts": [
+      "혹시 이번 주 금요일에 시간이 되시는지 여쭤보고 싶었어요."
+    ],
+    "split_after_words": 4,
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 1.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_breath_04",
+    "label": "incomplete",
+    "mode": "breath",
+    "parts": [
+      "네 그러면 지금부터 하나씩 차근차근 확인해 보겠습니다."
+    ],
+    "split_after_words": 3,
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.8,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_trail_00",
+    "label": "incomplete",
+    "mode": "trail",
+    "parts": [
+      "음 제 생각에는",
+      "이 방법이 제일 나을 것 같습니다."
+    ],
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.7,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_trail_01",
+    "label": "incomplete",
+    "mode": "trail",
+    "parts": [
+      "그게 왜냐하면",
+      "일정이 갑자기 바뀌었기 때문이에요."
+    ],
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 0.9,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_trail_02",
+    "label": "incomplete",
+    "mode": "trail",
+    "parts": [
+      "일단 오늘 회의에서는",
+      "예산 문제부터 정리하려고 합니다."
+    ],
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.6,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_trail_03",
+    "label": "incomplete",
+    "mode": "trail",
+    "parts": [
+      "그래서 결국에는",
+      "처음 계획대로 진행하기로 했어요."
+    ],
+    "voice": "ko-KR-InJoonNeural",
+    "pause_s": 1.0,
+    "tail_s": 3.0
+  },
+  {
+    "id": "incomplete_trail_04",
+    "label": "incomplete",
+    "mode": "trail",
+    "parts": [
+      "저는 개인적으로",
+      "조금 더 시간을 두고 보는 게 좋다고 봅니다."
+    ],
+    "voice": "ko-KR-SunHiNeural",
+    "pause_s": 0.8,
+    "tail_s": 3.0
+  }
+]

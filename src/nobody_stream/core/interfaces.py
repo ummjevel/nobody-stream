@@ -22,6 +22,7 @@ from nobody_stream.core.types import (
     Message,
     TokenEvent,
     TranscriptEvent,
+    TurnDecision,
     VADEvent,
 )
 
@@ -31,6 +32,21 @@ class VAD(ABC):
 
     @abstractmethod
     def stream(self, audio: AsyncIterator[AudioChunk]) -> AsyncIterator[VADEvent]: ...
+
+
+class TurnDetector(ABC):
+    """누적된 사용자 발화로 "말이 끝났는가"를 판정한다 (semantic endpointing).
+
+    VAD와 역할이 다르다. VAD는 "소리가 났는가"라 barge-in 트리거로 쓰고,
+    이쪽은 "턴을 커밋해도 되는가"만 답한다. 세션은 VAD의 SPEECH_END를
+    판정 시점 후보로만 쓰고 커밋 여부는 여기에 묻는다.
+
+    audio는 s16le mono PCM — AudioChunk.data를 그대로 이어붙인 것이다.
+    (core가 numpy를 알 필요가 없도록 bytes로 받는다.)
+    """
+
+    @abstractmethod
+    def predict(self, audio: bytes, sample_rate: int = 16_000) -> TurnDecision: ...
 
 
 class ASR(ABC):

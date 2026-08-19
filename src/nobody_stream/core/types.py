@@ -57,6 +57,22 @@ class VADEvent:
 
 
 @dataclass(slots=True)
+class TurnDecision:
+    """semantic endpointing 판정 결과 (턴을 커밋해도 되는가).
+
+    probability는 "발화가 완결됐을 확률". complete는 구현체가 자기 임계값으로
+    이미 판정한 값이라, 세션은 확률을 몰라도 동작한다. inference_ms는 헌장의
+    비용 게이트(CPU p95 <= 50ms)를 그대로 재기 위해 판정마다 들고 다닌다.
+    """
+
+    complete: bool
+    probability: float
+    inference_ms: float = 0.0
+    audio_duration: float = 0.0
+    timestamp: float = field(default_factory=now)
+
+
+@dataclass(slots=True)
 class TranscriptEvent:
     """Partial or final ASR hypothesis."""
 

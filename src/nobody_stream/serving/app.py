@@ -25,7 +25,7 @@ from typing import Any
 #  WebSocket 타입을 해석하지 못해 쿼리 파라미터로 오인한다)
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
-from nobody_stream.core.interfaces import VAD, VoicePipeline
+from nobody_stream.core.interfaces import VAD, TurnDetector, VoicePipeline
 from nobody_stream.core.types import AudioChunk
 from nobody_stream.serving.protocol import (
     DEFAULT_INPUT_SAMPLE_RATE,
@@ -45,6 +45,8 @@ def create_app(
     vad: VAD,
     input_sample_rate: int = DEFAULT_INPUT_SAMPLE_RATE,
     output_sample_rate: int = DEFAULT_OUTPUT_SAMPLE_RATE,
+    turn_detector: TurnDetector | None = None,
+    turn_grace_ms: int = 2000,
 ) -> FastAPI:
     app = FastAPI(title="nobody-stream", version="0.1.0")
     app.state.sessions = 0
@@ -64,6 +66,8 @@ def create_app(
                 vad,
                 input_sample_rate,
                 output_sample_rate,
+                turn_detector,
+                turn_grace_ms,
             )
         finally:
             app.state.sessions -= 1
@@ -77,6 +81,8 @@ async def _serve_session(
     vad: VAD,
     input_sample_rate: int,
     output_sample_rate: int,
+    turn_detector: TurnDetector | None = None,
+    turn_grace_ms: int = 2000,
 ) -> None:
     incoming: asyncio.Queue[AudioChunk | None] = asyncio.Queue()
     # 오디오와 이벤트를 한 큐로 직렬화한다. WebSocket send를 여러 task에서 동시에
@@ -84,7 +90,13 @@ async def _serve_session(
     # 늦게 도착할 수 있다.
     outgoing: asyncio.Queue[bytes | dict[str, Any] | None] = asyncio.Queue()
 
-    session = VoiceSession(pipeline=pipeline, vad=vad, on_event=outgoing.put_nowait)
+    session = VoiceSession(
+        pipeline=pipeline,
+        vad=vad,
+        on_event=outgoing.put_nowait,
+        turn_detector=turn_detector,  # None이면 기존 침묵 임계값 정책
+        turn_grace_ms=turn_grace_ms,
+    )
 
     async def receive() -> None:
         try:
@@ -148,7 +160,15 @@ async def _serve_session(
 
 
 def main() -> None:
-    from nobody_stream.config import build_asr, build_llm, build_tts, build_vad, load_config
+    from nobody_stream.config import (
+        build_asr,
+        build_llm,
+        build_tts,
+        build_turn_detector,
+        build_vad,
+        load_config,
+        turn_grace_ms,
+    )
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/cascade.yaml")
@@ -165,6 +185,9 @@ def main() -> None:
     logger.info("loading shared models...")
     asr, llm, tts = build_asr(config["asr"]), build_llm(config["llm"]), build_tts(config["tts"])
     vad = build_vad(config)
+    detector = build_turn_detector(config)
+    if detector is not None:
+        logger.info("semantic endpointing enabled: %s", type(detector).__name__)
 
     from nobody_stream.pipeline import CascadePipeline
 
@@ -178,6 +201,8 @@ def main() -> None:
         vad=vad,
         input_sample_rate=audio_cfg.get("input_sample_rate", DEFAULT_INPUT_SAMPLE_RATE),
         output_sample_rate=config["tts"].get("sample_rate", DEFAULT_OUTPUT_SAMPLE_RATE),
+        turn_detector=detector,
+        turn_grace_ms=turn_grace_ms(config),
     )
 
     import uvicorn

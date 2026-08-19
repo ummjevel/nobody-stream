@@ -9,6 +9,20 @@ vad:
   backend: silero
   threshold: 0.5
 
+# 턴 종료 판정 (docs/experiments.md 후보 C).
+# 기본은 silence — VAD 침묵 임계값만 보는 기존 정책이고, 이게 A/B의 기준선이다.
+# smart-turn-v3로 바꾸면 SPEECH_END는 "커밋 후보 시점"이 되고 실제 커밋 여부는
+# 8M 파라미터 semantic endpointing 모델이 정한다 (CPU 전용, GPU를 쓰지 않는다).
+turn:
+  backend: silence          # silence | smart-turn-v3
+  # huggingface.co/pipecat-ai/smart-turn-v3 에서 받은 ONNX 경로.
+  # v3.2-cpu가 int8 양자화(8MB) 버전이다.
+  model_path: ${SMART_TURN_ONNX:-~/models/smart-turn/smart-turn-v3.2-cpu.onnx}
+  threshold: 0.5            # upstream 기본값. 올리면 덜 자르고 더 기다린다
+  window_s: 8.0             # 모델 학습 창. 발화의 마지막 8초만 본다
+  grace_ms: 2000            # 미완결 판정이 반복돼도 여기서 강제 커밋
+  num_threads: 1            # ASR/TTS worker와 코어를 다투지 않게 1로 고정
+
 asr:
   backend: faster-whisper
   model: large-v3-turbo

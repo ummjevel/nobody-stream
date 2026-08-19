@@ -1,0 +1,366 @@
+{
+  "sample_rate": 16000,
+  "note": "docs/experiments.md 후보 C 판정 세트. 시각 단위는 초, 파일 시작 기준.",
+  "items": [
+    {
+      "id": "complete_00",
+      "wav": "complete_00.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "안녕하세요, 오늘 날씨가 정말 좋네요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 2.87
+        }
+      ],
+      "duration_s": 5.87,
+      "true_end_s": 2.87
+    },
+    {
+      "id": "complete_01",
+      "wav": "complete_01.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "이번 주말에 영화 보러 갈까 생각 중이에요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 2.49
+        }
+      ],
+      "duration_s": 5.49,
+      "true_end_s": 2.49
+    },
+    {
+      "id": "complete_02",
+      "wav": "complete_02.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "회의는 오후 세 시에 시작합니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 2.14
+        }
+      ],
+      "duration_s": 5.14,
+      "true_end_s": 2.14
+    },
+    {
+      "id": "complete_03",
+      "wav": "complete_03.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "제 이름은 김지훈이고 마케팅 팀에서 일하고 있습니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 3.36
+        }
+      ],
+      "duration_s": 6.36,
+      "true_end_s": 3.36
+    },
+    {
+      "id": "complete_04",
+      "wav": "complete_04.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "커피 한 잔 부탁드려도 될까요?",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.91
+        }
+      ],
+      "duration_s": 4.91,
+      "true_end_s": 1.91
+    },
+    {
+      "id": "complete_05",
+      "wav": "complete_05.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "어제 주문한 물건이 아직 도착하지 않았어요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 2.83
+        }
+      ],
+      "duration_s": 5.83,
+      "true_end_s": 2.83
+    },
+    {
+      "id": "complete_06",
+      "wav": "complete_06.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "그 문제는 이미 해결됐다고 들었습니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 2.49
+        }
+      ],
+      "duration_s": 5.49,
+      "true_end_s": 2.49
+    },
+    {
+      "id": "complete_07",
+      "wav": "complete_07.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "다음 발표는 제가 준비하겠습니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 2.3
+        }
+      ],
+      "duration_s": 5.3,
+      "true_end_s": 2.3
+    },
+    {
+      "id": "complete_08",
+      "wav": "complete_08.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "지금 바로 출발하면 늦지 않을 거예요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 2.39
+        }
+      ],
+      "duration_s": 5.39,
+      "true_end_s": 2.39
+    },
+    {
+      "id": "complete_09",
+      "wav": "complete_09.wav",
+      "label": "complete",
+      "mode": "single",
+      "text": "도와주셔서 정말 감사합니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.91
+        }
+      ],
+      "duration_s": 4.91,
+      "true_end_s": 1.91
+    },
+    {
+      "id": "incomplete_breath_00",
+      "wav": "incomplete_breath_00.wav",
+      "label": "incomplete",
+      "mode": "breath",
+      "text": "그러니까 제가 어제 저녁에 친구를 만나서 이야기를 좀 나눴어요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.64
+        },
+        {
+          "start_s": 2.34,
+          "end_s": 4.78
+        }
+      ],
+      "duration_s": 7.78,
+      "true_end_s": 4.78,
+      "hold_from_s": 1.64,
+      "hold_until_s": 2.34
+    },
+    {
+      "id": "incomplete_breath_01",
+      "wav": "incomplete_breath_01.wav",
+      "label": "incomplete",
+      "mode": "breath",
+      "text": "제가 말씀드리고 싶은 건 결과보다 과정이 중요하다는 점이에요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.54
+        },
+        {
+          "start_s": 2.44,
+          "end_s": 4.89
+        }
+      ],
+      "duration_s": 7.89,
+      "true_end_s": 4.89,
+      "hold_from_s": 1.54,
+      "hold_until_s": 2.44
+    },
+    {
+      "id": "incomplete_breath_02",
+      "wav": "incomplete_breath_02.wav",
+      "label": "incomplete",
+      "mode": "breath",
+      "text": "어제 보내주신 자료를 보다가 몇 가지 궁금한 점이 생겼습니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.68
+        },
+        {
+          "start_s": 2.28,
+          "end_s": 4.32
+        }
+      ],
+      "duration_s": 7.32,
+      "true_end_s": 4.32,
+      "hold_from_s": 1.68,
+      "hold_until_s": 2.28
+    },
+    {
+      "id": "incomplete_breath_03",
+      "wav": "incomplete_breath_03.wav",
+      "label": "incomplete",
+      "mode": "breath",
+      "text": "혹시 이번 주 금요일에 시간이 되시는지 여쭤보고 싶었어요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.31
+        },
+        {
+          "start_s": 2.31,
+          "end_s": 4.6
+        }
+      ],
+      "duration_s": 7.6,
+      "true_end_s": 4.6,
+      "hold_from_s": 1.31,
+      "hold_until_s": 2.31
+    },
+    {
+      "id": "incomplete_breath_04",
+      "wav": "incomplete_breath_04.wav",
+      "label": "incomplete",
+      "mode": "breath",
+      "text": "네 그러면 지금부터 하나씩 차근차근 확인해 보겠습니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.42
+        },
+        {
+          "start_s": 2.22,
+          "end_s": 4.63
+        }
+      ],
+      "duration_s": 7.63,
+      "true_end_s": 4.63,
+      "hold_from_s": 1.42,
+      "hold_until_s": 2.22
+    },
+    {
+      "id": "incomplete_trail_00",
+      "wav": "incomplete_trail_00.wav",
+      "label": "incomplete",
+      "mode": "trail",
+      "text": "음 제 생각에는 이 방법이 제일 나을 것 같습니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.18
+        },
+        {
+          "start_s": 1.88,
+          "end_s": 4.03
+        }
+      ],
+      "duration_s": 7.03,
+      "true_end_s": 4.03,
+      "hold_from_s": 1.18,
+      "hold_until_s": 1.88
+    },
+    {
+      "id": "incomplete_trail_01",
+      "wav": "incomplete_trail_01.wav",
+      "label": "incomplete",
+      "mode": "trail",
+      "text": "그게 왜냐하면 일정이 갑자기 바뀌었기 때문이에요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 0.92
+        },
+        {
+          "start_s": 1.82,
+          "end_s": 4.02
+        }
+      ],
+      "duration_s": 7.02,
+      "true_end_s": 4.02,
+      "hold_from_s": 0.92,
+      "hold_until_s": 1.82
+    },
+    {
+      "id": "incomplete_trail_02",
+      "wav": "incomplete_trail_02.wav",
+      "label": "incomplete",
+      "mode": "trail",
+      "text": "일단 오늘 회의에서는 예산 문제부터 정리하려고 합니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.65
+        },
+        {
+          "start_s": 2.25,
+          "end_s": 4.46
+        }
+      ],
+      "duration_s": 7.46,
+      "true_end_s": 4.46,
+      "hold_from_s": 1.65,
+      "hold_until_s": 2.25
+    },
+    {
+      "id": "incomplete_trail_03",
+      "wav": "incomplete_trail_03.wav",
+      "label": "incomplete",
+      "mode": "trail",
+      "text": "그래서 결국에는 처음 계획대로 진행하기로 했어요.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.06
+        },
+        {
+          "start_s": 2.06,
+          "end_s": 4.03
+        }
+      ],
+      "duration_s": 7.03,
+      "true_end_s": 4.03,
+      "hold_from_s": 1.06,
+      "hold_until_s": 2.06
+    },
+    {
+      "id": "incomplete_trail_04",
+      "wav": "incomplete_trail_04.wav",
+      "label": "incomplete",
+      "mode": "trail",
+      "text": "저는 개인적으로 조금 더 시간을 두고 보는 게 좋다고 봅니다.",
+      "segments": [
+        {
+          "start_s": 0.0,
+          "end_s": 1.19
+        },
+        {
+          "start_s": 1.99,
+          "end_s": 4.61
+        }
+      ],
+      "duration_s": 7.61,
+      "true_end_s": 4.61,
+      "hold_from_s": 1.19,
+      "hold_until_s": 1.99
+    }
+  ]
+}
