@@ -50,9 +50,20 @@ async def run_wave(url: str, wav_path: str, sessions: int, realtime: bool) -> di
         # 전부 같은 이유로 실패하는 경우가 대부분이라 앞의 몇 개만 남긴다
         report["errors"] = sorted({r.error for r in failed if r.error})[:3]
     if summaries:
-        report["audio_duration_s"] = round(
-            sum(r.audio_duration_s for r in results) / len(results), 2
-        )
+        # 성공한 세션으로만 평균낸다. 전체로 나누면 실패한 세션의 0이 섞여
+        # 값이 끌려 내려간다 - 24세션 측정에서 14개가 연결 실패하자 14.0s여야 할
+        # 오디오 길이가 6.16s로 나왔고, RTF는 분모가 이 값이라 함께 왜곡됐다.
+        ok_results = [r for r in results if not r.error]
+        if ok_results:
+            report["audio_duration_s"] = round(
+                sum(r.audio_duration_s for r in ok_results) / len(ok_results), 2
+            )
+        # 실패가 있으면 지표를 그대로 믿으면 안 된다는 신호를 결과에 남긴다
+        if failed:
+            report["survivorship_warning"] = (
+                f"{len(failed)}/{sessions} 세션 실패 - latency 지표는 성공한 "
+                f"{len(ok_results)}개만 반영하므로 판정에 쓰지 말 것"
+            )
     return report
 
 

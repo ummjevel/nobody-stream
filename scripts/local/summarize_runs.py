@@ -36,6 +36,12 @@ def main(label: str) -> int:
     for sessions in sorted(by_sessions):
         entries = by_sessions[sessions]
         cells, flags = [], []
+        # 세션이 하나라도 실패했으면 그 구성은 생존자 편향이라 판정에 못 쓴다.
+        # 16/24 세션에서 연결 실패한 세션이 집계에서 빠지자 tts_ttfa가 오히려
+        # 완만해 보였고, 그대로 읽었으면 "고동시성도 잘 된다"고 오독할 뻔했다.
+        total_failed = sum(e.get("failed", 0) for e in entries)
+        if total_failed:
+            flags.append(f"세션 실패 {total_failed}건(생존자 편향)")
         for key in KEYS:
             vals = [e["latency_s"][key]["p50"] for e in entries if key in e.get("latency_s", {})]
             if not vals:
