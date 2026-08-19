@@ -1,0 +1,54 @@
+"""results/<label>-run*.json 을 모아 세션 수별 지표와 회차 간 편차를 낸다.
+
+헌장의 판정 규약을 그대로 구현한다: 구성당 여러 회차의 p50을 다시 중앙값으로
+합치고, 회차 간 스프레드가 20%를 넘으면 판정 보류 표시를 붙인다.
+"""
+
+from __future__ import annotations
+
+import glob
+import json
+import statistics as st
+import sys
+
+KEYS = ("asr_final", "llm_ttft", "tts_ttfa", "e2e_response")
+SPREAD_LIMIT = 0.20
+
+
+def main(label: str) -> int:
+    files = sorted(glob.glob(f"results/{label}-run*.json"))
+    if not files:
+        print(f"결과 파일이 없다: results/{label}-run*.json")
+        return 1
+
+    by_sessions: dict[int, list[dict]] = {}
+    for path in files:
+        for entry in json.load(open(path, encoding="utf-8")):
+            by_sessions.setdefault(entry["sessions"], []).append(entry)
+
+    print(f"{label}: {len(files)}회차")
+    header = f"{'sess':>5} " + " ".join(f"{k:>12}" for k in KEYS) + "   판정"
+    print(header)
+    for sessions in sorted(by_sessions):
+        entries = by_sessions[sessions]
+        cells, flags = [], []
+        for key in KEYS:
+            vals = [e["latency_s"][key]["p50"] for e in entries if key in e.get("latency_s", {})]
+            if not vals:
+                cells.append(f"{'-':>12}")
+                continue
+            med = st.median(vals)
+            # 회차가 1개면 편차를 알 수 없다 - 그것 자체가 판정 보류 사유다
+            spread = (max(vals) - min(vals)) / med if len(vals) > 1 and med else None
+            cells.append(f"{med:>12.2f}")
+            if spread is not None and spread > SPREAD_LIMIT:
+                flags.append(f"{key} 편차 {spread:.0%}")
+            elif spread is None:
+                flags.append(f"{key} 표본 1개")
+        note = "OK" if not flags else "보류: " + ", ".join(flags)
+        print(f"{sessions:>5} " + " ".join(cells) + f"   {note}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1] if len(sys.argv) > 1 else "baseline"))
