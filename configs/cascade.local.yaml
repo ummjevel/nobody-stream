@@ -26,6 +26,10 @@ llm:
   base_url: ${VLLM_BASE_URL:-http://localhost:8000/v1}
   model: Qwen/Qwen3-8B
   max_tokens: 256
+  # 벤치마크 재현성: 샘플링이 열려 있으면 응답 길이가 매번 달라지고,
+  # TTS가 문장 단위라 첫 문장 길이가 그대로 tts_ttfa가 된다.
+  temperature: 0.0
+  seed: 20260819
 
 tts:
   backend: cosyvoice3

@@ -107,6 +107,8 @@ def build_llm(llm_cfg: dict[str, Any]) -> Any:
         model=llm_cfg["model"],
         base_url=llm_cfg.get("base_url"),
         max_tokens=llm_cfg.get("max_tokens", 256),
+        temperature=llm_cfg.get("temperature", 0.7),
+        seed=llm_cfg.get("seed"),
     )
 
 
