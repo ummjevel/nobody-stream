@@ -25,9 +25,9 @@ export FIXTURE_REPO="$MAIN"
 export REPO COSY_VENV CONFIG
 
 stop_stack() {
-    pgrep -f 'venvs/[a-z-]*/bin/python -m nobody_stream.serving.app' | xargs -r kill 2>/dev/null
-    pgrep -f 'venvs/vllm/bin/vllm serve' | xargs -r kill 2>/dev/null
-    sleep 8
+    # GPU 메모리 회수까지 확인한다. 남은 EngineCore 가 메모리를 물고 있으면
+    # 다음 vLLM 이 프로파일링 중 AssertionError 로 죽는다.
+    bash "$MAIN/scripts/local/stop_stack_wsl.sh"
 }
 
 wait_health() {
