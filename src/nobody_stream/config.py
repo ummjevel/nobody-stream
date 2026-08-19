@@ -122,6 +122,7 @@ def build_tts(tts_cfg: dict[str, Any]) -> Any:
         load_vllm=tts_cfg.get("load_vllm", False),
         load_trt=tts_cfg.get("load_trt", False),
         trt_concurrent=tts_cfg.get("trt_concurrent", 1),
+        vllm_gpu_memory_utilization=tts_cfg.get("vllm_gpu_memory_utilization"),
     )
 
 

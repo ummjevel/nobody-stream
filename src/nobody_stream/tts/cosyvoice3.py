@@ -21,6 +21,7 @@ CosyVoice 3는 zero-shot voice-cloning 기반이라 목소리를 정하는
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import re
 from collections.abc import AsyncIterator
 from typing import Any
@@ -43,6 +44,37 @@ _ENDOFPROMPT = "<|endofprompt|>"
 _UNSPEAKABLE = re.compile(
     r"[\U0001F000-\U0001FBFF\u2190-\u2BFF\uFE0E\uFE0F\u200B-\u200F\u2060*#_`~]"
 )
+
+
+@contextlib.contextmanager
+def _vllm_memory_override(fraction: float | None):
+    """upstream이 하드코딩한 `gpu_memory_utilization=0.2`를 일시적으로 바꾼다.
+
+    32GB 카드에서는 이 값이 실험을 아예 막는다. Qwen3-8B bf16 가중치만 ~16.4GB라
+    서빙 LLM의 몫을 0.2(6.5GB)만큼 줄일 수가 없다 - 가중치 아래로 내려가기 때문이다.
+    그런데 CosyVoice가 띄우는 건 0.5B짜리 speech token LLM이라 6.5GB가 필요하지도 않다.
+
+    upstream 코드를 고치는 대신 EngineArgs 생성 시점에만 값을 갈아끼운다.
+    None이면 아무것도 하지 않아 upstream 기본값(0.2)이 그대로 쓰인다.
+    """
+    if fraction is None:
+        yield
+        return
+
+    import vllm
+
+    original = vllm.EngineArgs
+
+    class _PatchedEngineArgs(original):  # type: ignore[valid-type,misc]
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            kwargs["gpu_memory_utilization"] = fraction
+            super().__init__(*args, **kwargs)
+
+    vllm.EngineArgs = _PatchedEngineArgs
+    try:
+        yield
+    finally:
+        vllm.EngineArgs = original
 
 
 def register_vllm_backend() -> None:
@@ -71,6 +103,7 @@ class CosyVoice3TTS(TTS):
         load_vllm: bool = False,
         load_trt: bool = False,
         trt_concurrent: int = 1,
+        vllm_gpu_memory_utilization: float | None = None,
     ) -> None:
         """가속 스위치는 전부 기본 off — 켜지 않으면 기존 동작과 동일하다.
 
@@ -97,13 +130,14 @@ class CosyVoice3TTS(TTS):
 
         # AutoModel은 kwargs를 그대로 넘기므로 model_dir이 CosyVoice v1이면
         # load_vllm에서 TypeError가 난다. Fun-CosyVoice3-0.5B 기준으로만 지원한다.
-        self.model = AutoModel(
-            model_dir=model_dir,
-            fp16=fp16,
-            load_vllm=load_vllm,
-            load_trt=load_trt,
-            trt_concurrent=trt_concurrent,
-        )
+        with _vllm_memory_override(vllm_gpu_memory_utilization if load_vllm else None):
+            self.model = AutoModel(
+                model_dir=model_dir,
+                fp16=fp16,
+                load_vllm=load_vllm,
+                load_trt=load_trt,
+                trt_concurrent=trt_concurrent,
+            )
         self.sample_rate: int = self.model.sample_rate
         if _ENDOFPROMPT not in prompt_text:
             prompt_text = f"You are a helpful assistant.{_ENDOFPROMPT}{prompt_text}"
