@@ -10,7 +10,9 @@
 # AssertionError 로 죽는다 - 실제로 24세션 측정이 이렇게 통째로 날아갔다.
 set -uo pipefail
 
-IDLE_MIB="${IDLE_MIB:-2000}"
+# 이 카드는 Windows 데스크톱도 그리고 있어 아무것도 안 띄워도 2~2.5GB가 상주한다.
+# 임계값을 2000으로 잡았더니 회수가 끝났는데도 실패로 판정해 TRT 빌드가 날아갔다.
+IDLE_MIB="${IDLE_MIB:-4000}"
 TRIES="${TRIES:-40}"
 
 kill_all() {
