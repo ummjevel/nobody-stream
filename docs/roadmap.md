@@ -87,3 +87,9 @@ WebSocket 세션을 1/2/4개 동시에 돌린 결과 (warmup 1회 제외, p50/p9
 
 - `core/interfaces.py`의 시그니처를 바꿀 때는 양쪽 레포에 동시 반영
 - 벤치마크 fixture와 지표 정의 공유 → Edge vs Server 비교 표 작성이 최종 산출물
+
+## 실험 라운드 기록 (2026-08-19)
+
+- `docs/experiments.md` — 후보별 임계값과 판정 결과
+- `docs/measurement-lessons.md` — 하네스 결함 5건과 오독할 뻔한 사례 3건
+- `docs/next-steps.md` — 다음에 바로 이어서 할 일 (명령 포함)
